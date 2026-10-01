@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tooling output
+.playwright-mcp/
+
+# personal documents — never publish
+*.pdf
+
+# stray local screenshots
+full-page-*.png
+portfolio-full.png
+scroll-*.png
+
+# local editor/tooling config
+.claude/

@@ -1,0 +1,149 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { experience, site } from "@/content/site";
+import { caseStudies } from "@/content/details";
+import { Metrics, StackTags, DetailBlock } from "@/components/Section";
+import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
+import { Footer } from "@/components/Contact";
+
+export function generateStaticParams() {
+  return experience.map((e) => ({ id: e.id }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/experience/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const item = experience.find((e) => e.id === id);
+  if (!item) return {};
+  return {
+    title: `${item.project} — ${site.name}`,
+    description: item.summary,
+  };
+}
+
+export default async function ExperiencePage({
+  params,
+}: PageProps<"/experience/[id]">) {
+  const { id } = await params;
+  const item = experience.find((e) => e.id === id);
+  if (!item) notFound();
+
+  const study = caseStudies[id];
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md">
+        <nav className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
+          <Link
+            href="/#work"
+            className="font-mono text-sm text-fg-muted transition-colors hover:text-fg"
+          >
+            ← All work
+          </Link>
+          <span className="font-mono text-xs text-fg-faint">
+            {item.company}
+          </span>
+        </nav>
+      </header>
+
+      <main className="flex-1">
+        <article className="mx-auto max-w-3xl px-6 py-16 sm:py-20">
+          <span className="rounded border border-accent-dim px-2 py-0.5 font-mono text-xs text-accent">
+            {item.kicker}
+          </span>
+
+          <h1 className="mt-5 bg-gradient-to-b from-white via-zinc-200 to-zinc-400 bg-clip-text text-3xl font-medium tracking-tight text-transparent sm:text-4xl">
+            {item.project}
+          </h1>
+          <p className="mt-3 font-mono text-sm text-fg-muted">
+            {item.title} · {item.company} · {item.period}
+          </p>
+
+          <p className="mt-6 text-lg leading-relaxed text-fg-muted">
+            {item.summary}
+          </p>
+
+          <Metrics
+            items={item.metrics}
+            className="mt-10 border-t border-border pt-9"
+          />
+
+          {study && (
+            <>
+              <DetailBlock title="The problem">
+                <p className="leading-relaxed text-fg-muted">{study.problem}</p>
+              </DetailBlock>
+
+              {study.architecture && (
+                <DetailBlock title="Architecture">
+                  <ArchitectureDiagram
+                    nodes={study.architecture.nodes}
+                    caption={study.architecture.caption}
+                  />
+                </DetailBlock>
+              )}
+
+              <DetailBlock title="Approach">
+                <ul className="space-y-3.5">
+                  {study.approach.map((a, i) => (
+                    <li
+                      key={i}
+                      className="flex gap-3 leading-relaxed text-fg-muted"
+                    >
+                      <span className="mt-1 shrink-0 font-mono text-xs text-accent">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span>{a}</span>
+                    </li>
+                  ))}
+                </ul>
+              </DetailBlock>
+
+              <DetailBlock title="Decisions">
+                <div className="space-y-7">
+                  {study.decisions.map((d) => (
+                    <div key={d.title}>
+                      <h3 className="font-medium text-fg">{d.title}</h3>
+                      <p className="mt-2 leading-relaxed text-fg-muted">
+                        {d.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </DetailBlock>
+
+              {study.tradeoff && (
+                <DetailBlock title="Being honest about it">
+                  <div className="rounded-lg border border-amber-900/40 bg-amber-950/10 p-5">
+                    <h3 className="font-medium text-amber-300">
+                      {study.tradeoff.title}
+                    </h3>
+                    <p className="mt-2 leading-relaxed text-fg-muted">
+                      {study.tradeoff.body}
+                    </p>
+                  </div>
+                </DetailBlock>
+              )}
+            </>
+          )}
+
+          <div className="mt-14 border-t border-border pt-9">
+            <StackTags items={item.stack} />
+          </div>
+
+          <div className="mt-10">
+            <Link
+              href="/#work"
+              className="rounded-md border border-border-strong px-4 py-2 text-sm text-fg-muted transition-colors hover:border-fg-faint hover:text-fg"
+            >
+              Back to experience
+            </Link>
+          </div>
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
+}

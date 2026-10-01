@@ -1,69 +1,94 @@
-import Image from "next/image";
+import { experience, projects } from "@/content/site";
+import { getAllRepoStats } from "@/lib/github";
+import { Nav } from "@/components/Nav";
+import { Hero } from "@/components/Hero";
+import { Section } from "@/components/Section";
+import { ExperienceCard } from "@/components/ExperienceCard";
+import { ProjectCard, CompactCard } from "@/components/ProjectCard";
+import { Services } from "@/components/Services";
+import { Stack } from "@/components/Stack";
+import { Education } from "@/components/Education";
+import { Contact, Footer } from "@/components/Contact";
+import { RevealGroup } from "@/components/Reveal";
 
-export default function Home() {
+export default async function Home() {
+  const featured = projects.filter((p) => p.featured);
+  const compact = projects.filter((p) => !p.featured);
+  const stats = await getAllRepoStats(projects.map((p) => p.repoName));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <Nav />
+      <main className="flex-1">
+        <Hero />
+
+        <Section id="education" label="Education" title="Where I started">
+          <Education />
+        </Section>
+
+        <Section
+          id="work"
+          label="Professional Experience"
+          title="Brillquest Technologies"
+          note="Three years building data and AI systems that ship to paying customers — moving from classical forecasting into production GenAI."
+        >
+          <RevealGroup className="space-y-8">
+            {experience.map((e) => (
+              <ExperienceCard key={e.id} item={e} />
+            ))}
+          </RevealGroup>
+        </Section>
+
+        <Section
+          id="projects"
+          label="Independent Projects"
+          title="Systems I build on my own time"
+          note="Where I go deeper than the day job allows. Typed tools, grounded retrieval, role-scoped safety, and an eval harness in every one. Most are open source — repo stats are live from GitHub."
+        >
+          <RevealGroup className="space-y-8">
+            {featured.map((p) => (
+              <ProjectCard
+                key={p.slug}
+                project={p}
+                stats={stats[p.repoName] ?? null}
+              />
+            ))}
+          </RevealGroup>
+
+          <RevealGroup className="mt-8 grid gap-5 sm:grid-cols-2">
+            {compact.map((p) => (
+              <CompactCard
+                key={p.slug}
+                project={p}
+                stats={stats[p.repoName] ?? null}
+              />
+            ))}
+          </RevealGroup>
+        </Section>
+
+        <Section
+          id="services"
+          label="Services"
+          title="How I can help"
+          note="Each of these maps to work already shipped above — not a generic list."
+        >
+          <Services />
+        </Section>
+
+        <Section id="stack" label="Capabilities" title="What I work with">
+          <Stack />
+        </Section>
+
+        <Section
+          id="contact"
+          label="Contact"
+          title="Get in touch"
+          note="Open to full-time AI / GenAI engineering roles, and select freelance or consulting engagements."
+        >
+          <Contact />
+        </Section>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }
