@@ -12,7 +12,7 @@ export const site = {
   email: "ahmedkhatal.ai@gmail.com",
   socials: {
     github: "https://github.com/Khatalahmed",
-    linkedin: "https://www.linkedin.com/in/khatalahmedali-901524103",
+    linkedin: "https://www.linkedin.com/in/khatalahmed-ali-901524103",
   },
   /** Set `available` to false to hide the status badge entirely. */
   available: true,

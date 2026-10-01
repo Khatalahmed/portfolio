@@ -12,7 +12,7 @@ const links = [
   {
     href: site.socials.linkedin,
     label: "LinkedIn",
-    value: "khatalahmedali",
+    value: "khatalahmed-ali",
   },
 ];
 
