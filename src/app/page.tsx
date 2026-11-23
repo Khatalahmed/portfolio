@@ -1,4 +1,4 @@
-import { experience, projects } from "@/content/site";
+import { earlierRoles, experience, projects } from "@/content/site";
 import { getAllRepoStats } from "@/lib/github";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
@@ -29,7 +29,7 @@ export default async function Home() {
         <Section
           id="work"
           label="Professional Experience"
-          title="Brillquest Technologies"
+          title="Softroute Info Technologies"
           note="Three years building data and AI systems that ship to paying customers — moving from classical forecasting into production GenAI."
         >
           <RevealGroup className="space-y-8">
@@ -37,13 +37,34 @@ export default async function Home() {
               <ExperienceCard key={e.id} item={e} />
             ))}
           </RevealGroup>
+
+          <div className="mt-10 border-t border-border pt-6">
+            <p className="font-mono text-xs uppercase tracking-widest text-fg-faint">
+              Earlier career
+            </p>
+            <ul className="mt-3 space-y-1">
+              {earlierRoles.map((r) => (
+                <li
+                  key={r.company}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm text-fg-muted"
+                >
+                  <span>
+                    {r.title} · {r.company}
+                  </span>
+                  <span className="font-mono text-xs text-fg-faint">
+                    {r.period}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Section>
 
         <Section
           id="projects"
           label="Independent Projects"
           title="Systems I build on my own time"
-          note="Where I go deeper than the day job allows. Typed tools, grounded retrieval, role-scoped safety, and an eval harness in every one. Most are open source — repo stats are live from GitHub."
+          note="Where I go deeper than the day job allows. Typed tools, grounded retrieval, role-scoped safety, and an eval harness in every one — and I document what didn't work, including a multi-agent critic I added, measured, found harmful, and wrote up rather than deleted. Most are open source — repo stats are live from GitHub."
         >
           <RevealGroup className="space-y-8">
             {featured.map((p) => (

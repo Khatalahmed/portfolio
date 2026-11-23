@@ -25,7 +25,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     problem:
       "Enterprise customers have databases full of answers and no way to ask. Hiring an analyst per question does not scale, and a generic text-to-SQL box hallucinates joins against schemas it has never seen. The brief was ten patterns. The product needed a system that could find anything worth finding in an arbitrary customer database — and be safe enough to point at production data.",
     approach: [
-      "Structure the space before touching an LLM. 13 pattern families spanning ~150 pattern types, so 'find something interesting' becomes a bounded retrieval problem rather than open-ended generation.",
+      "Structure the space before touching an LLM. 13 pattern families spanning 150+ pattern types, so 'find something interesting' becomes a bounded retrieval problem rather than open-ended generation.",
       "Route deterministically. Each pattern declares whether it executes as SQL or as a Python ML script — the model never decides how something runs, only which analysis is relevant.",
       "Extract statistics before generating anything. Full-table SQL aggregates for column statistics, with sampling reserved for correlations and distributions where it is statistically defensible.",
       "Retrieve semantically. Pattern descriptions embedded at 3072 dimensions, namespace-isolated per tenant, with authoritative metadata held in PostgreSQL rather than the vector store.",
@@ -54,7 +54,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           label: "16 detectors",
           kind: "process",
           detail:
-            "The detector library sits over the statistical layer, identifying which of the ~150 pattern types are actually present in this schema.",
+            "The detector library sits over the statistical layer, identifying which of the 150+ pattern types are actually present in this schema.",
         },
         {
           id: "vector",
@@ -96,7 +96,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     decisions: [
       {
         title: "A taxonomy, not a prompt",
-        body: "The obvious build is one large prompt asked to 'find insights'. It fails on evaluation: you cannot measure coverage of an unbounded output space, and you cannot tell a customer what the system can and cannot find. Enumerating 13 families and ~150 types made the problem retrievable, testable, and explainable in a sales conversation.",
+        body: "The obvious build is one large prompt asked to 'find insights'. It fails on evaluation: you cannot measure coverage of an unbounded output space, and you cannot tell a customer what the system can and cannot find. Enumerating 13 families and 150+ types made the problem retrievable, testable, and explainable in a sales conversation.",
       },
       {
         title: "The model proposes, Python disposes",

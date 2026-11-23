@@ -5,9 +5,9 @@
 export const site = {
   name: "Khatalahmed Ali",
   role: "AI / GenAI Engineer",
-  tagline: "I design and build intelligent systems that solve real-world problems.",
+  tagline: "I build AI systems that are grounded, guarded, and evaluated — not demos.",
   subline:
-    "Agentic AI · RAG · LLM fine-tuning. Two years shipping production GenAI on a commercial analytics platform, and a shelf of systems I build on my own time.",
+    "Agentic AI · RAG · LLM fine-tuning. Production GenAI on a commercial analytics platform, and a shelf of systems I build on my own time.",
   location: "Hyderabad, India",
   email: "ahmedkhatal.ai@gmail.com",
   socials: {
@@ -40,23 +40,23 @@ export type Experience = {
 export const experience: Experience[] = [
   {
     id: "pattern-discovery",
-    company: "Brillquest Technologies",
+    company: "Softroute Info Technologies",
     title: "Data Scientist",
-    period: "Aug 2024 — Present",
+    period: "Nov 2025 — Present",
     project: "AI-Native Analytics Platform — Pattern Discovery Engine",
     kicker: "Primary work",
     summary:
-      "I own the machine-learning module of a commercial analytics platform sold to US enterprises. Connect any customer database and the system surfaces business-relevant patterns — cost concentration, provider outliers, seasonal trends, drivers — then lets a non-technical user run them in plain English. It started as a solo proof of concept from a ten-pattern client brief; delivering it earned me ownership of the module in production, driven by feedback from live customer pitches.",
+      "I own the machine-learning module of a commercial analytics platform sold to US healthcare buyers. Connect any customer database and the system surfaces business-relevant patterns — cost concentration, provider outliers, seasonal trends, drivers — then lets a non-technical user run them in plain English. It started as a solo proof of concept from a ten-pattern client brief; delivering it earned me ownership of the module in production, driven by feedback from live customer pitches.",
     highlights: [
-      "Designed the pattern taxonomy that structures the engine — 13 families spanning ~150 pattern types — with deterministic routing deciding whether each pattern executes as SQL or as a Python ML script.",
-      "Built the detector library over a statistical extraction layer: full-table SQL aggregates for column statistics to avoid sample bias, with sampling reserved for correlations and distributions.",
+      "Designed the pattern taxonomy that structures the engine — 13 families spanning 150+ pattern types — with deterministic routing deciding whether each pattern executes as SQL or as a Python ML script.",
+      "Built the statistical and ML detector library over a statistical extraction layer — every pattern must pass its own statistical check before it is shown. Full-table SQL aggregates for column statistics avoid sample bias, with sampling reserved for correlations and distributions.",
       "Architected the LLM discovery layer — pattern descriptions embedded into a vector store (3072-dim, namespace-isolated per tenant) so plain-English questions retrieve relevant analyses semantically, with authoritative metadata in PostgreSQL.",
       "Built the execution engine: LLM-generated SQL and ML code per customer schema at run time, with deterministic templates as fallback — validated read-only, row- and time-capped, executed in a network-isolated Docker sandbox.",
       "Enforced privacy by design — the system indexes schema, statistics and pattern descriptions only, never customer data, with a runtime guard rejecting any payload containing raw records.",
     ],
     metrics: [
       { label: "pattern families", value: "13" },
-      { label: "pattern types", value: "~150" },
+      { label: "pattern types", value: "150+" },
       { label: "detectors built", value: "16" },
       { label: "vector storage cut", value: "~50%" },
     ],
@@ -66,13 +66,13 @@ export const experience: Experience[] = [
   },
   {
     id: "qsr-forecasting",
-    company: "Brillquest Technologies",
+    company: "Softroute Info Technologies",
     title: "Junior Data Scientist",
-    period: "Aug 2023 — Aug 2024",
+    period: "Nov 2023 — Oct 2025",
     project: "Predictive Purchase Order System for QSR",
     kicker: "Earlier work",
     summary:
-      "SKU-level demand and price forecasting for a quick-service retail chain, enabling data-driven procurement and pricing across multiple store locations. Delivered as dashboards procurement teams could act on directly, rather than reports they had to wait on.",
+      "SKU-level demand and price forecasting for a quick-service retail chain, enabling data-driven procurement and pricing across multiple store locations. A 22% MAPE improvement let the client optimise inventory planning, cut stockouts and reduce waste — delivered as dashboards procurement teams could act on directly, rather than reports they had to wait on.",
     highlights: [
       "Developed time-series models (ARIMA, SARIMA, Prophet, XGBoost, LightGBM) for SKU-level demand planning, engineering event-based, seasonal and price-sensitivity features.",
       "Designed end-to-end ML pipelines covering ingestion, cleaning, feature engineering, training and evaluation — backtested on held-out periods rather than in-sample fit.",
@@ -86,6 +86,15 @@ export const experience: Experience[] = [
     stack: ["Python", "Prophet", "XGBoost", "LightGBM", "Power BI", "Streamlit"],
     image:
       "https://res.cloudinary.com/bhoiaxss/image/upload/f_auto,q_auto,w_1200/v1789676545/wnhqai1sqyjasc6gbbcj",
+  },
+];
+
+/** Pre-data-science roles: one compact line each, no card or case study. */
+export const earlierRoles = [
+  {
+    company: "Tech Mahindra Business Services",
+    title: "Associate, Customer Support",
+    period: "Apr 2021 — Jan 2022",
   },
 ];
 
@@ -290,7 +299,7 @@ export const skills: { group: string; items: string[]; image: string }[] = [
       "PostgreSQL",
       "MongoDB",
       "Docker",
-      "GCP · Cloud Run",
+      "GCP · Vertex AI · Cloud Run",
       "Next.js",
     ],
     image: `${CDN}/v1789676929/q7atquocb8ftthscjl44`,
