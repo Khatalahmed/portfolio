@@ -67,6 +67,16 @@ export default async function ProjectPage({
           <p className="mt-5 text-lg leading-relaxed text-fg-muted">
             {project.blurb}
           </p>
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-block font-mono text-sm text-accent underline-offset-4 hover:underline"
+            >
+              Try the live demo ↗
+            </a>
+          )}
 
           {stats && (
             <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-border bg-bg-elev px-5 py-4 font-mono text-xs">
@@ -141,7 +151,7 @@ export default async function ProjectPage({
               </DetailBlock>
 
               {project.demo === "acme-rag" && (
-                <DetailBlock title="See it fail, then work">
+                <DetailBlock title="Version one: see it fail, then work">
                   <RagDemo />
                 </DetailBlock>
               )}
@@ -166,6 +176,16 @@ export default async function ProjectPage({
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-bg transition-opacity hover:opacity-90"
+              >
+                Live demo ↗
+              </a>
+            )}
             {!project.isPrivate && (
               <a
                 href={project.repo}

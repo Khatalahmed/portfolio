@@ -49,7 +49,7 @@ export const experience: Experience[] = [
       "I own the machine-learning module of a commercial analytics platform sold to US healthcare buyers. Connect any customer database and the system surfaces business-relevant patterns — cost concentration, provider outliers, seasonal trends, drivers — then lets a non-technical user run them in plain English. It started as a solo proof of concept from a ten-pattern client brief; delivering it earned me ownership of the module in production, driven by feedback from live customer pitches.",
     highlights: [
       "Designed the pattern taxonomy that structures the engine — 13 families spanning 150+ pattern types — with deterministic routing deciding whether each pattern executes as SQL or as a Python ML script.",
-      "Built the statistical and ML detector library over a statistical extraction layer — every pattern must pass its own statistical check before it is shown. Full-table SQL aggregates for column statistics avoid sample bias, with sampling reserved for correlations and distributions.",
+      "Built 14 statistical and ML detectors over a statistical extraction layer — every pattern must pass its own statistical check before it is shown. Full-table SQL aggregates for column statistics avoid sample bias, with sampling reserved for correlations and distributions.",
       "Architected the LLM discovery layer — pattern descriptions embedded into a vector store (3072-dim, namespace-isolated per tenant) so plain-English questions retrieve relevant analyses semantically, with authoritative metadata in PostgreSQL.",
       "Built the execution engine: LLM-generated SQL and ML code per customer schema at run time, with deterministic templates as fallback — validated read-only, row- and time-capped, executed in a network-isolated Docker sandbox.",
       "Enforced privacy by design — the system indexes schema, statistics and pattern descriptions only, never customer data, with a runtime guard rejecting any payload containing raw records.",
@@ -57,10 +57,10 @@ export const experience: Experience[] = [
     metrics: [
       { label: "pattern families", value: "13" },
       { label: "pattern types", value: "150+" },
-      { label: "detectors built", value: "16" },
+      { label: "detectors built", value: "14" },
       { label: "vector storage cut", value: "~50%" },
     ],
-    stack: ["Python", "PostgreSQL", "Pinecone", "Docker", "LLM code-gen", "GCP"],
+    stack: ["Python", "PostgreSQL", "Pinecone", "Azure OpenAI", "Docker", "GCP"],
     image:
       "https://res.cloudinary.com/bhoiaxss/image/upload/f_auto,q_auto,w_1200/v1789676534/qotgb4tbrsnwuwymkoly",
   },
@@ -110,6 +110,8 @@ export type Project = {
   stack: string[];
   repo: string;
   demo?: "acme-rag";
+  /** Public, running deployment of the project. */
+  liveUrl?: string;
   image?: string;
   /** Private repos hide their source link — a 404 is worse than no link. */
   isPrivate?: boolean;
@@ -120,18 +122,30 @@ const GH = "https://github.com/Khatalahmed/";
 export const projects: Project[] = [
   {
     slug: "agentic-os",
-    title: "Agentic OS for Residential Property Ops",
+    title: "Hostel OS — Agentic AI for PG / Hostel Operations",
     repoName: "AI-operating-system-for-PG-hostels",
     blurb:
-      "An AI operating system for a residential property business: Gemini-powered agents reachable over Telegram and WhatsApp, backed by a 91-tool MCP server and a Next.js owner dashboard. Automates tenants, rent, complaints, utilities and compliance.",
-    proves: "Scale and full-stack delivery — the largest tool surface I have built.",
+      "What if an AI could actually operate a hostel, not just answer questions about it? An owner runs the whole property by messaging a Telegram bot or through a web dashboard. The agent picks the right MCP tool, applies role-based access, executes against live PostgreSQL and returns the result — tenants, rent, complaints, utilities and compliance.",
+    proves:
+      "Scale and full-stack delivery — the AI never touches the database directly, so every interface shares one controlled operational layer.",
     featured: true,
     metrics: [
-      { label: "typed MCP tools", value: "91" },
-      { label: "channels", value: "Telegram · WhatsApp" },
-      { label: "surface", value: "agents + dashboard" },
+      { label: "typed MCP tools", value: "~95" },
+      { label: "LangGraph workflows", value: "8" },
+      { label: "background agents", value: "6" },
+      { label: "dashboard API", value: "5.80s → 0.63s" },
     ],
-    stack: ["Python", "MCP", "Gemini", "Next.js", "FastAPI"],
+    stack: [
+      "Python",
+      "MCP",
+      "LangGraph",
+      "Azure OpenAI",
+      "PostgreSQL",
+      "pgvector",
+      "Next.js",
+      "FastAPI",
+      "Azure Container Apps",
+    ],
     repo: GH + "AI-operating-system-for-PG-hostels",
     isPrivate: true,
     image:
@@ -139,20 +153,31 @@ export const projects: Project[] = [
   },
   {
     slug: "acme-support",
-    title: "ACME Airlines Support AI",
+    title: "ACME Assist — Airline Support Agent That Safely Changes Bookings",
     repoName: "acme-ai-support",
     blurb:
-      "A hybrid support agent built on one argument: fine-tuning teaches a model how to speak, not what is true. Tone comes from a QLoRA fine-tune, facts from RAG, actions from tools — each layer fixing the failure mode of the one before it, then measured.",
+      "Answers policy questions, checks flights, cancels bookings and resolves disruptions for a fictional airline — and never changes anything without the customer's “yes”. A fast classifier routes each message, the LLM decides only when the classifier is unsure, and deterministic code controls every action.",
     proves:
-      "Fine-tuning, and knowing when not to. Plus an eval harness calibrated on gold answers before it is trusted.",
+      "Probabilistic models route, deterministic code controls — measured end to end, with an AI quality gate in CI.",
     featured: true,
     metrics: [
-      { label: "trainable params", value: "33M (0.81%)" },
-      { label: "served", value: "Q5_K_M · 2.7 GB · CPU" },
-      { label: "API cost", value: "$0" },
+      { label: "routing accuracy", value: "98.4%" },
+      { label: "median routing", value: "420 ms" },
+      { label: "unwanted actions", value: "0 / 60" },
+      { label: "offline tests", value: "290" },
     ],
-    stack: ["Qwen3-4B", "QLoRA", "Ollama", "ChromaDB", "FastAPI", "LLM-judge"],
+    stack: [
+      "LangGraph",
+      "Azure OpenAI",
+      "Jev classifier",
+      "MCP",
+      "ChromaDB",
+      "FastAPI",
+      "Langfuse",
+      "Azure Container Apps",
+    ],
     repo: GH + "acme-ai-support",
+    liveUrl: "https://acme-support.livelycliff-81dc5d47.eastus.azurecontainerapps.io",
     demo: "acme-rag",
     image:
       "https://res.cloudinary.com/bhoiaxss/image/upload/f_auto,q_auto,w_1200/v1789676496/cotfeacfavdgpbn8g2lm",
@@ -162,7 +187,7 @@ export const projects: Project[] = [
     title: "Conversational Commerce Assistant",
     repoName: "conversational-commerce-assistant",
     blurb:
-      "A production-grade LLM agent over MongoDB: 35 read-only tools, SSE streaming, multi-provider failover, and grounding checks that trace every claim in an answer back to the query that produced it.",
+      "A production-grade LLM agent over MongoDB: 35+ read-only commerce tools, SSE streaming, multi-provider failover, server-side identity enforcement, and grounding checks that trace every claim in an answer back to the tool result that produced it.",
     proves:
       "Production agent architecture — streaming, failover, and verifiable grounding.",
     featured: true,
@@ -171,28 +196,57 @@ export const projects: Project[] = [
       { label: "transport", value: "SSE streaming" },
       { label: "grounding", value: "claim → query trace" },
     ],
-    stack: ["Python", "FastAPI", "MongoDB", "async", "RAG"],
+    stack: ["Python", "FastAPI", "MongoDB Atlas", "Redis", "JWT", "SSE", "semantic search"],
     repo: GH + "conversational-commerce-assistant",
     image:
       "https://res.cloudinary.com/bhoiaxss/image/upload/f_auto,q_auto,w_1200/v1789676558/urclxcnwctl1tnklakl7",
   },
   {
     slug: "churn-agent",
-    title: "Churn Early-Warning System",
+    title: "ChurnGuard — Churn Early-Warning Agent",
     repoName: "customer_churn_alert_agent",
     blurb:
-      "XGBoost ranks accounts by risk × value, then a deep agent investigates each one and an independent verifier checks its evidence before anything reaches a human. Measured against ground truth, not vibes.",
-    proves: "Classical ML fused with agentic verification — and honest measurement.",
+      "Spots quick-commerce customers about to leave before they do. Calibrated XGBoost decides who is at risk, a rules engine decides how urgent, a multi-agent workflow explains why, an independent verifier checks every claim against the database, and an economics step decides whether acting is worth it.",
+    proves:
+      "Classical ML fused with agentic verification — every layer does the job it is reliable at, and every number is measured on held-out data.",
     featured: true,
     metrics: [
-      { label: "AUC", value: "0.73" },
-      { label: "precision@15", value: "1.00" },
-      { label: "verification", value: "independent agent" },
+      { label: "top-15 lift", value: "9.5×" },
+      { label: "PR-AUC (base 0.014)", value: "0.069" },
+      { label: "Brier, calibrated", value: "0.0135" },
+      { label: "claims verified", value: "79 / 79" },
     ],
-    stack: ["XGBoost", "SHAP", "LangGraph", "DeepAgents", "Python"],
+    stack: [
+      "XGBoost",
+      "SHAP",
+      "LangGraph Deep Agents",
+      "Azure OpenAI",
+      "FastAPI",
+      "Next.js",
+      "Azure Container Apps",
+    ],
     repo: GH + "customer_churn_alert_agent",
+    isPrivate: true,
     image:
       "https://res.cloudinary.com/bhoiaxss/image/upload/f_auto,q_auto,w_1200/v1789676567/xx6gz56jwoigtzbiuedl",
+  },
+  {
+    slug: "security-agent",
+    title: "Local Security Agent — LLM Reasoning over Program Analysis",
+    repoName: "security-agent",
+    blurb:
+      "A local AI security assessment tool for authorized testing. An AST call graph and cross-file source→sink taint tracing find the real data flows first; a local Ollama model then reasons over that evidence. Source code never leaves the machine, and nothing is confirmed without a human.",
+    proves:
+      "Range beyond RAG — classic program analysis plus LLM reasoning, with an evaluation that publishes its false positives and its limits.",
+    featured: true,
+    metrics: [
+      { label: "model", value: "local 7B" },
+      { label: "cloud inference", value: "none" },
+      { label: "taint tracing", value: "cross-file" },
+      { label: "report formats", value: "4 incl. SARIF" },
+    ],
+    stack: ["Python", "Ollama", "qwen2.5-coder", "AST taint analysis", "SARIF", "FastAPI", "Next.js"],
+    repo: GH + "security-agent",
   },
   {
     slug: "enterprise-rag",
@@ -249,6 +303,7 @@ export const skills: { group: string; items: string[]; image: string }[] = [
       "LangGraph",
       "DeepAgents",
       "tool calling",
+      "classifier routing + LLM fallback",
       "multi-agent verification",
     ],
     image: `${CDN}/v1789676876/pkie0q3ocdd1shwiom2e`,
@@ -282,6 +337,8 @@ export const skills: { group: string; items: string[]; image: string }[] = [
       "RAGAS",
       "guardrails",
       "grounding checks",
+      "CI quality gates",
+      "probability calibration",
       "held-out backtests",
     ],
     image: `${CDN}/v1789676908/gvewljmpugduzlc6eidd`,
@@ -298,8 +355,11 @@ export const skills: { group: string; items: string[]; image: string }[] = [
       "FastAPI",
       "PostgreSQL",
       "MongoDB",
+      "Redis",
       "Docker",
+      "Azure OpenAI · Container Apps",
       "GCP · Vertex AI · Cloud Run",
+      "Langfuse",
       "Next.js",
     ],
     image: `${CDN}/v1789676929/q7atquocb8ftthscjl44`,

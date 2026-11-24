@@ -51,7 +51,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         },
         {
           id: "detectors",
-          label: "16 detectors",
+          label: "14 detectors",
           kind: "process",
           detail:
             "The detector library sits over the statistical layer, identifying which of the 150+ pattern types are actually present in this schema.",
@@ -136,32 +136,36 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   "acme-support": {
     problem:
-      "A fine-tuned model speaks perfectly on-brand and invents policy with total confidence. In a customer-support context that is worse than a clumsy answer — it is a liability that sounds authoritative. The question is which layer fixes which failure.",
+      "Most chatbot demos answer questions. Real support agents take actions — cancel a ticket, refund a fare, rebook a flight — and that is where things go wrong: the model misreads “what happens if I cancel?”, promises a refund the policy does not allow, or acts on someone else's booking. Putting an LLM in front of every decision also adds latency, cost and variability.",
     approach: [
-      "Fine-tune for tone only. QLoRA on Qwen3-4B-Instruct 4-bit, r=16 across 7 modules — 33M trainable parameters, 0.81% of the model, trained on a free Colab T4.",
-      "Generate the training data deliberately: 240 pairs across 12 scenario buckets on a 4-part response template, with a resilience stack (pacing, 429 backoff, fallback model, resume) that survived two live rate-limit bursts.",
-      "Quantize and self-host: merged to 16-bit, converted to GGUF f16, quantized to Q5_K_M at 2.7GB, served through Ollama on Windows CPU at zero API cost.",
-      "Ground facts in RAG. Structure-aware chunking into Chroma with MiniLM embeddings turns 'invents policy' into 'cites canon'.",
-      "Handle actions with tools. A router emits JSON, Python validates and executes, and a responder grounds the reply — the model never runs code.",
-      "Measure it. Held-out set scored by an LLM judge on five criteria, calibrated against gold answers before the scores were trusted.",
+      "Route with a specialist first. A fast Jev classifier reads intent and risk signals in ~0.4 s; only when it is under 60% sure does an LLM router decide. Both paths feed the same workflows.",
+      "Answer policy questions with RAG over five policy documents (ChromaDB, MiniLM embeddings, top 5 sections). Every number in an answer must appear in the retrieved policy text.",
+      "Resolve disruptions with a LangGraph agent — assess, options, choice, propose — that pauses for the customer with interrupt() and SQLite checkpoints.",
+      "Make the tool layer the safety boundary. Entitlements are calculated in code, ownership is checked before a booking is visible, and every change becomes a pending action that runs only after an explicit “yes”, re-validated at execution and protected against double-confirmation.",
+      "Expose the same capabilities over MCP, with human approval — another entry point, not a way around the controls.",
+      "Measure everything in CI: 290 offline tests on every push, plus a weekly AI quality gate with five zero-tolerance checks (0 unwanted actions, 100% action and escalation recall, 100% grounded numbers, 100% refusals).",
     ],
     decisions: [
       {
-        title: "Each layer fixes the previous layer's failure mode",
-        body: "Fine-tuning gives tone and introduces confident fabrication. RAG pins claims to real documents and cannot handle live state. Tools handle live state and cannot phrase a reply. Stacking them in that order is not architecture for its own sake — each layer exists because the one before it fails in a specific, demonstrable way.",
+        title: "LLMs for ambiguity, a classifier for the predictable",
+        body: "On 150 labelled messages × 3 runs, the LLM router alone scored 96.4% at a 3.2 s median and the Jev classifier alone 96.2% at ~0.4 s. Jev with an LLM fallback scored 98.4% at 420 ms, asking the LLM for only 13.3% of messages. The interesting result is not that the classifier replaced the LLM — it is that a specialised first pass plus selective fallback beat either alone.",
       },
       {
-        title: "Trust the ruler before you measure",
-        body: "An LLM judge is itself a model that can be wrong. Calibrating it against gold answers first — before running it on held-out outputs — is the difference between an eval harness and a number that feels good. Most projects skip this step and report the resulting figure anyway.",
+        title: "The router is not the safety layer",
+        body: "A router can still be wrong — about 1.3 wrong cancellation decisions per benchmark run. None of them can become a real action, because routing is followed by deterministic controls: ownership, server-side confirmation expiring after 5 minutes, re-validation, idempotent execution and an append-only audit log. Across 60 end-to-end conversations: 0 unwanted actions, 18/18 required actions and 9/9 hand-offs.",
       },
       {
-        title: "Local CPU inference, zero API cost",
-        body: "Q5_K_M at 2.7GB runs on ordinary hardware through Ollama. The whole pipeline — fine-tune on free Colab, serve on local CPU — costs nothing to run, which makes it something anyone can reproduce rather than a demo gated behind a billing account.",
+        title: "Measure, change, measure again",
+        body: "An LLM-written opening line took 15.7 s of a 16.3 s request and a guardrail discarded it every time; writing it in code took the request from 16.25 s to 0.49 s and the cost per reply from $0.0042 to $0.00002. Router fixes were tested on held-out messages written before the change, so a fix could not be tuned to its test.",
+      },
+      {
+        title: "Where it started: fine-tuning teaches tone, not facts",
+        body: "Version one was a study of the whole LLM lifecycle: 240 synthetic training pairs, a QLoRA fine-tune of Qwen3-4B on a free Colab T4, quantised to GGUF and served on CPU through Ollama. The fine-tuned model spoke perfectly on-brand and confidently cited a “policy #4” that does not exist. RAG fixed it — and that lesson shaped everything after. The local model is still supported as a backend.",
       },
     ],
     tradeoff: {
-      title: "What the demo shows honestly",
-      body: "The before/after comparison on the home page is the failure case reproduced deliberately. The fine-tuned model invented 'policy #4' — a document that does not exist — with perfect tone and total confidence. Publishing that failure alongside the fix is the point: the architecture is only justified because the failure is real.",
+      title: "Where the LLM still wins",
+      body: "The production router does not win everywhere. The LLM router alone did better on typos and prompt-injection-style tool manipulation (96.7% vs 76.7%), and on cancel and refund edge cases. That is kept visible rather than averaged away — and it is exactly why every wrong cancel decision is stopped by the confirmation step, not by the router.",
     },
   },
 
@@ -169,35 +173,50 @@ export const caseStudies: Record<string, CaseStudy> = {
     problem:
       "Running a residential property operation is a long tail of small, constant tasks: rent, complaints, utilities, tenant records, compliance. Each is trivial. Together they consume an owner's day, and none of them justify their own application.",
     approach: [
-      "Expose the whole domain as typed tools — 91 of them on an MCP server — so an agent can act across the entire operation rather than a slice of it.",
-      "Meet users where they already are: Gemini-powered agents reachable over Telegram and WhatsApp, not a new app to install.",
-      "Give the owner a real surface: a Next.js dashboard for the things that need to be seen rather than asked.",
+      "Expose the whole domain as typed tools — ~95 of them on an MCP server — so an agent can act across the entire operation rather than a slice of it.",
+      "Run multi-step processes such as admission, checkout and disputes as 8 LangGraph workflows, and the recurring work as 6 background agents.",
+      "Meet people where they already are: an Azure OpenAI agent reachable over Telegram, with Whisper for voice notes and vision/OCR for photographed documents and payment screenshots.",
+      "Answer policy questions with RAG over pgvector, from the same PostgreSQL that holds the operational data.",
+      "Give the owner a real surface: a Next.js + FastAPI dashboard for the things that need to be seen rather than asked.",
     ],
     decisions: [
       {
+        title: "The AI never touches the database",
+        body: "Every request flows User → AI → MCP → tool → PostgreSQL → result. The model chooses a tool; the tool, with its role-based boundaries and audit trail, does the work. That gives Telegram, the dashboard and any future interface the same operational layer instead of separate implementations of the same business logic.",
+      },
+      {
         title: "Typed tools over prompt instructions",
-        body: "Ninety-one capabilities described in a prompt is a system that fails unpredictably. Ninety-one typed tools is a system where the boundary of what the agent can do is enforced by the schema, and every call is inspectable. The tool surface is the specification.",
+        body: "Ninety-odd capabilities described in a prompt is a system that fails unpredictably. Ninety-odd typed tools is a system where the boundary of what the agent can do is enforced by the schema, and every call is inspectable. The tool surface is the specification.",
       },
       {
         title: "Chat as the interface, not an add-on",
-        body: "Tenants and owners will not open a dashboard for a maintenance complaint. They will send a WhatsApp message. Building the agent into the channel people already use is what makes the automation actually get used.",
+        body: "Tenants and owners will not open a dashboard for a maintenance complaint. They will send a message. Building the agent into the channel people already use is what makes the automation actually get used.",
       },
     ],
+    tradeoff: {
+      title: "The deployment lesson",
+      body: "The same dashboard API took 5.80 s. Moving PostgreSQL closer to the application brought it to 0.63 s — roughly 9× faster with no code change. The slowest part of an AI system is often not the model.",
+    },
   },
 
   "commerce-assistant": {
     problem:
       "An LLM agent over a real product database will happily state a price, a stock level, or a policy it never looked up. In commerce that is not a hallucination, it is a wrong answer to a paying customer.",
     approach: [
-      "Thirty-five read-only tools over MongoDB — the agent can look anything up and change nothing.",
+      "Thirty-five-plus read-only tools over MongoDB Atlas — order tracking, product discovery, carts, coupons, recommendations, sellers and preferences. The agent can look anything up and change nothing.",
+      "JWT authentication with identity enforced server-side, Redis for session state and caching, and embeddings for semantic product search.",
       "SSE streaming so answers appear as they are produced rather than after a long silence.",
       "Multi-provider failover, because a support surface that goes down with one vendor's API is not a support surface.",
-      "Grounding checks that trace every claim in an answer back to the query that produced it.",
+      "Grounding checks that trace every claim in an answer back to the tool result that produced it, plus automated tests for behaviour, security invariants, integrations and LLM evaluation.",
     ],
     decisions: [
       {
         title: "Read-only as an architectural constraint",
         body: "Every tool is read-only by construction, not by instruction. The agent cannot write, so no prompt injection, jailbreak, or model error can cause a mutation. Whatever goes wrong is a wrong answer, never a wrong database.",
+      },
+      {
+        title: "The model only sees what it needs",
+        body: "Data reaches the model through a fixed pipeline: authenticated identity → tool authorization → field allowlisting → database projection → sanitization → result trimming → LLM. User-level isolation is a property of the pipeline, so the model cannot leak another customer's data it was never given.",
       },
       {
         title: "Claims must trace to queries",
@@ -208,26 +227,57 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   "churn-agent": {
     problem:
-      "Churn models produce ranked lists nobody acts on, because a score is not a reason. And an LLM asked to explain why an account is at risk will produce a fluent, plausible, unfalsifiable story.",
+      "Churn rarely starts with an uninstall. It starts quietly — cancelled orders, unresolved tickets, falling ratings, delivery and payment frustrations, fading engagement. Churn models turn that into ranked lists nobody acts on, because a score is not a reason. And an LLM asked to explain why a customer is at risk will produce a fluent, plausible, unfalsifiable story.",
     approach: [
-      "XGBoost ranks accounts by risk × value, so the list is ordered by what is worth saving rather than by probability alone.",
-      "A deep agent investigates each flagged account and assembles evidence.",
-      "An independent verifier checks that evidence before anything reaches a human.",
-      "Measured against ground truth: AUC 0.73, precision@15 of 1.00.",
+      "ML decides who. Calibrated XGBoost scores customers using only data available before the prediction date, so nothing leaks from the future.",
+      "Code decides how urgent. A deterministic rules engine assigns HIGH, MEDIUM or LOW — no LLM guessing risk levels.",
+      "Agents explain why. A multi-agent workflow investigates orders, tickets and reviews to say what went wrong for each customer.",
+      "A verifier checks the evidence. Every fact and claim in the explanations is checked against the database — all 90 facts and 79 claims matched, and the agent trajectories passed 9/9 rules.",
+      "Economics decides whether to act: churn probability × margin at risk × assumed uplift − intervention cost.",
     ],
     decisions: [
       {
         title: "A separate verifier, not a self-check",
-        body: "Asking the investigating agent to check its own work produces agreement, not verification. An independent verifier with its own view of the evidence can actually disagree — which is the only condition under which a check means anything.",
+        body: "Asking the investigating agent to check its own work produces agreement, not verification. An independent verifier with its own view of the data can actually disagree — which is the only condition under which a check means anything.",
       },
       {
-        title: "risk × value, not risk",
-        body: "Ranking by churn probability surfaces accounts that are likely to leave and cheap to lose. Weighting by value surfaces the ones worth a human's afternoon. The metric that matters is not who churns, it is what you save.",
+        title: "Each layer does the job it is reliable at",
+        body: "A production AI system should not be LLM → answer → trust. It should be data → ML → shortlist → AI investigation → verification → decision → economics → experiment. The model is used for the one step that needs language — explaining — and nowhere it would be guessing.",
+      },
+      {
+        title: "The surprise: silence is not dissatisfaction",
+        body: "The intuitive rule “no order in 14 days” performed worse than random. It flagged 353 customers and caught none of the 35 who churned. Testing the obvious heuristic against held-out data, instead of building on it, is what the evaluation is for.",
       },
     ],
     tradeoff: {
       title: "What the numbers actually say",
-      body: "AUC 0.73 is moderate — the model separates churners from non-churners, but not cleanly. Precision@15 of 1.00 says the top of the ranking is reliable, which is the part a human actually works. Reporting both is deliberate: the headline number alone would oversell it, and the pairing is what makes it honest.",
+      body: "The data is synthetic, generated by a simulator I built — the point is the engineering and evaluation, not real business results. On held-out data the top 15 customers were 9.5× more likely to churn than random, and calibration took the Brier score from 0.1020 to 0.0135. PR-AUC is 0.069: low in absolute terms, but about 5× the 0.014 base rate. Reporting it next to the lift is deliberate — the headline number alone would oversell it.",
+    },
+  },
+
+  "security-agent": {
+    problem:
+      "Asking an LLM to “find the bugs” in a codebase produces confident findings that do not survive review — and sending proprietary source code to a hosted model is a non-starter for many teams. The question is whether a small local model can do useful security reasoning if it is given real evidence instead of a whole repository.",
+    approach: [
+      "Program analysis first. An AST call graph and cross-file source→sink taint tracing identify the actual data flows before any model is involved.",
+      "The local model reasons over that evidence. qwen2.5-coder:7b runs through Ollama — no cloud inference, no API keys, and the source code stays on the machine.",
+      "A skill library of per-vulnerability-class methodologies, with cross-skill de-duplication so two skills reporting one bug produce one finding.",
+      "Human-in-the-loop by design: every finding stays a candidate until a person confirms it. Live-target scanning is refuse-by-default unless the host is on an authorized scope list.",
+      "Developer-friendly output: Markdown, JSON, HTML and SARIF reports for CI workflows, behind a thin Next.js + FastAPI UI with no security logic in the browser.",
+    ],
+    decisions: [
+      {
+        title: "Make the AI earn the finding",
+        body: "Cross-file taint is the core: user input can be traced from app.py through a helper into os.popen() and reported as a candidate command injection, reconstructed from real program analysis rather than the model's guess. The model's job is to judge that evidence, not to discover everything on its own.",
+      },
+      {
+        title: "Let taint veto the broad scanner",
+        body: "The per-file scanner over-flags code that is correctly defended elsewhere. When the taint engine judges a source→sink chain neutralized — an exact-host allowlist, an argument validator — the broad finding on that chain is suppressed. On a correctly-defended SSRF fixture that took false positives from 2 to 0.",
+      },
+    ],
+    tradeoff: {
+      title: "A research project, not a production scanner",
+      body: "On small synthetic fixtures the 7B model found every planted bug with zero false positives on clean code. On real framework code it struggled: a pilot on real CVE fix pairs showed the taint engine does not yet recognize web-framework request objects or CLI arguments as sources, and the broad scanner flagged a safe argv subprocess call. Those limits are documented in the repo rather than hidden — evaluation is a feature, not a flex.",
     },
   },
 

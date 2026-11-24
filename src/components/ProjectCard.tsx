@@ -41,6 +41,7 @@ export function ProjectCard({
     stack,
     repo,
     demo,
+    liveUrl,
     image,
     isPrivate,
   } = project;
@@ -102,6 +103,16 @@ export function ProjectCard({
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
           <StackTags items={stack} />
           <div className="flex shrink-0 items-center gap-4">
+            {liveUrl && (
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-sm text-accent underline-offset-4 hover:underline"
+              >
+                Live demo ↗
+              </a>
+            )}
             <Link
               href={`/projects/${slug}`}
               className="font-mono text-sm text-accent underline-offset-4 hover:underline"

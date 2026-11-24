@@ -5,7 +5,7 @@ export function RagDemo() {
   return (
     <div className="mt-7 rounded-lg border border-border bg-bg p-5">
       <p className="font-mono text-[11px] uppercase tracking-widest text-fg-faint">
-        Same question · fine-tuned alone vs. fine-tuned + RAG
+        Where it started (v1) · fine-tuned alone vs. fine-tuned + RAG
       </p>
 
       <p className="mt-4 border-l-2 border-border-strong pl-4 text-sm italic leading-relaxed text-fg-muted">
