@@ -115,12 +115,13 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   "qsr-forecasting": {
     problem:
-      "A quick-service retail chain was ordering on intuition across multiple store locations. Over-order and food spoils; under-order and you stock out during the rush. The question was never 'what is the most accurate model' — it was 'what is accurate enough that a procurement manager will actually change their order'.",
+      "A quick-service restaurant chain was ordering ingredients on intuition across multiple store locations. Over-order and food spoils; under-order and you stock out during the rush. The question was never 'what is the most accurate model' — it was 'what is accurate enough that a procurement manager will actually change their order'.",
     approach: [
-      "SKU-level forecasting rather than aggregate — procurement decisions happen per item, so a chain-level forecast is unactionable.",
-      "Classical time-series (ARIMA, SARIMA, Prophet) alongside gradient boosting (XGBoost, LightGBM), with event-based, seasonal and price-sensitivity features.",
-      "Backtesting on held-out periods rather than in-sample fit, because an in-sample number would have oversold the system to a client who then lost trust.",
-      "Delivery through Power BI, Streamlit and Plotly dashboards so store teams could act directly instead of waiting on an analyst.",
+      "SKU-level forecasting rather than aggregate — procurement decisions happen per item, so a chain-level forecast is unactionable. Item forecasts were then converted to ingredient quantities using recipe mappings.",
+      "Clean before modelling: missing dates and store closures handled separately, data errors corrected, stockout days flagged because recorded sales understate true demand — while festival and promotion spikes were kept as real demand.",
+      "Match the model to the demand: ARIMA/SARIMAX with promo and holiday regressors for stable items, Prophet for highly seasonal or promotion-sensitive ones.",
+      "Time-series cross-validation (RMSE, MAE, MAPE) against the client's manual forecasts, rather than in-sample fit, because an in-sample number would have oversold the system to a client who then lost trust.",
+      "Delivery through a Streamlit + Plotly app on an Azure VM, refreshed weekly by Azure Data Factory from Azure SQL, with prediction bounds and Excel export so planners could act directly instead of waiting on an analyst.",
     ],
     decisions: [
       {

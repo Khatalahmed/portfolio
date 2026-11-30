@@ -72,18 +72,19 @@ export const experience: Experience[] = [
     project: "Predictive Purchase Order System for QSR",
     kicker: "Earlier work",
     summary:
-      "SKU-level demand and price forecasting for a quick-service retail chain, enabling data-driven procurement and pricing across multiple store locations. A 22% MAPE improvement let the client optimise inventory planning, cut stockouts and reduce waste — delivered as dashboards procurement teams could act on directly, rather than reports they had to wait on.",
+      "Weekly SKU-level demand forecasting for a quick-service restaurant chain, converted into ingredient-level purchase quantities across multiple store locations. Forecasts beat the client's manual ordering process, reducing ingredient wastage, stockouts and manual planning effort — delivered as an internal app procurement teams could act on directly, rather than reports they had to wait on.",
     highlights: [
-      "Developed time-series models (ARIMA, SARIMA, Prophet, XGBoost, LightGBM) for SKU-level demand planning, engineering event-based, seasonal and price-sensitivity features.",
-      "Designed end-to-end ML pipelines covering ingestion, cleaning, feature engineering, training and evaluation — backtested on held-out periods rather than in-sample fit.",
-      "Built interactive dashboards in Power BI, Streamlit and Plotly so procurement and store teams could act on forecasts directly.",
+      "Validated and cleaned store-SKU-date sales from curated SQL views — handling missing dates, store closures, data-error outliers and stockout days, and separating true zero sales from missing entries.",
+      "Engineered lag, rolling-average, promotional, holiday/event and seasonality features; built ARIMA/SARIMAX models with promo and holiday regressors for stable items, and Prophet for highly seasonal, promotion-sensitive items.",
+      "Validated with time-series cross-validation (RMSE, MAE, MAPE) against the client's manual forecasts, then converted item-level forecasts into ingredient quantities using recipe mappings.",
+      "Built a Streamlit + Plotly app on an Azure VM where planners select category and horizon (1–4 weeks) and see quantities with upper and lower bounds, exportable to Excel — refreshed by a weekly Azure Data Factory job writing to Azure SQL.",
       "Worked with stakeholders to define what “accurate enough to act on” meant per SKU category — the modelling problem behind the modelling problem.",
     ],
     metrics: [
-      { label: "MAPE improvement", value: "22%" },
-      { label: "validation", value: "held-out backtest" },
+      { label: "forecast cadence", value: "weekly" },
+      { label: "validation", value: "rolling backtest" },
     ],
-    stack: ["Python", "Prophet", "XGBoost", "LightGBM", "Power BI", "Streamlit"],
+    stack: ["Python", "SQL", "statsmodels", "Prophet", "Streamlit", "Azure"],
     image:
       "https://res.cloudinary.com/bhoiaxss/image/upload/f_auto,q_auto,w_1200/v1789676545/wnhqai1sqyjasc6gbbcj",
   },
@@ -345,7 +346,7 @@ export const skills: { group: string; items: string[]; image: string }[] = [
   },
   {
     group: "Classical ML",
-    items: ["XGBoost", "LightGBM", "Prophet", "ARIMA / SARIMA", "SHAP"],
+    items: ["XGBoost", "Prophet", "ARIMA / SARIMAX", "SHAP"],
     image: `${CDN}/v1789676919/p9bgkp6rritvggueevcr`,
   },
   {
