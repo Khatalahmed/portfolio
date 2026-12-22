@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { education } from "@/content/site";
+import type { Portfolio } from "@/content/model";
 import { useSpotlight } from "@/lib/spotlight";
 import { SpotlightGlow } from "./SpotlightGlow";
 
-export function Education() {
+export function Education({ education }: Pick<Portfolio, "education">) {
   const { ref, onMouseMove } = useSpotlight<HTMLElement>();
 
   return (

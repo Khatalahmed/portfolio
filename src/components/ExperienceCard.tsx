@@ -4,12 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Experience } from "@/content/site";
 import { Metrics, StackTags } from "./Section";
-import { caseStudies } from "@/content/details";
 import { useSpotlight } from "@/lib/spotlight";
 import { SpotlightGlow } from "./SpotlightGlow";
 
-export function ExperienceCard({ item }: { item: Experience }) {
-  const hasDetail = Boolean(caseStudies[item.id]);
+export function ExperienceCard({ item, hasDetail }: { item: Experience; hasDetail: boolean }) {
   const { ref, onMouseMove } = useSpotlight<HTMLElement>();
 
   return (

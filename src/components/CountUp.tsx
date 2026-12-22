@@ -1,6 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const motionPreference = typeof window === "undefined"
+  ? null
+  : window.matchMedia("(prefers-reduced-motion: reduce)");
+const prefersReducedMotion = () => motionPreference?.matches ?? false;
+
+function subscribeToMotionPreference(onChange: () => void) {
+  motionPreference?.addEventListener("change", onChange);
+  return () => motionPreference?.removeEventListener("change", onChange);
+}
 
 /**
  * Animates the numeric part of a metric when it scrolls into view.
@@ -12,21 +22,19 @@ export function CountUp({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(match ? 0 : null);
   const done = useRef(false);
+  const reduce = useSyncExternalStore(
+    subscribeToMotionPreference,
+    prefersReducedMotion,
+    () => false,
+  );
 
   useEffect(() => {
-    if (!match || done.current) return;
+    if (!match || done.current || prefersReducedMotion()) return;
     const el = ref.current;
     if (!el) return;
 
     const target = parseFloat(match[2]);
     const decimals = (match[2].split(".")[1] ?? "").length;
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setShown(target);
-      done.current = true;
-      return;
-    }
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -58,7 +66,7 @@ export function CountUp({ value }: { value: string }) {
   return (
     <span ref={ref}>
       {match[1]}
-      {(shown ?? 0).toFixed(decimals)}
+      {reduce ? match[2] : (shown ?? 0).toFixed(decimals)}
       {match[3]}
     </span>
   );

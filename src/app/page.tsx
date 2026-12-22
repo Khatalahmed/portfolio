@@ -1,4 +1,4 @@
-import { earlierRoles, experience, projects } from "@/content/site";
+import { getPortfolio } from "@/content/portfolio";
 import { getAllRepoStats } from "@/lib/github";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
@@ -12,18 +12,20 @@ import { Contact, Footer } from "@/components/Contact";
 import { RevealGroup } from "@/components/Reveal";
 
 export default async function Home() {
+  const portfolio = await getPortfolio();
+  const { site, earlierRoles, experience, projects, studies, education, services, skills } = portfolio;
   const featured = projects.filter((p) => p.featured);
   const compact = projects.filter((p) => !p.featured);
   const stats = await getAllRepoStats(projects.map((p) => p.repoName));
 
   return (
     <>
-      <Nav />
+      <Nav portfolio={portfolio} />
       <main className="flex-1">
-        <Hero />
+        <Hero site={site} />
 
         <Section id="education" label="Education" title="Where I started">
-          <Education />
+          <Education education={education} />
         </Section>
 
         <Section
@@ -34,7 +36,7 @@ export default async function Home() {
         >
           <RevealGroup className="space-y-8">
             {experience.map((e) => (
-              <ExperienceCard key={e.id} item={e} />
+              <ExperienceCard key={e.id} item={e} hasDetail={studies.some(s => s.key === e.id)} />
             ))}
           </RevealGroup>
 
@@ -93,11 +95,11 @@ export default async function Home() {
           title="How I can help"
           note="Each of these maps to work already shipped above — not a generic list."
         >
-          <Services />
+          <Services services={services} />
         </Section>
 
         <Section id="stack" label="Capabilities" title="What I work with">
-          <Stack />
+          <Stack skills={skills} />
         </Section>
 
         <Section
@@ -106,10 +108,10 @@ export default async function Home() {
           title="Get in touch"
           note="Open to full-time AI / GenAI engineering roles, and select freelance or consulting engagements."
         >
-          <Contact />
+          <Contact site={site} />
         </Section>
       </main>
-      <Footer />
+      <Footer site={site} />
     </>
   );
 }

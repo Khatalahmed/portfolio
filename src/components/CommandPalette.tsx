@@ -20,6 +20,11 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
+  const resetSearch = useCallback(() => {
+    setQuery("");
+    setCursor(0);
+  }, []);
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return commands;
@@ -33,6 +38,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     function onKey(e: KeyboardEvent) {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
+        resetSearch();
         setOpen((v) => !v);
       } else if (e.key === "Escape") {
         setOpen(false);
@@ -40,20 +46,15 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [resetSearch]);
 
   useEffect(() => {
     if (open) {
-      setQuery("");
-      setCursor(0);
       // Focus after paint so the input exists.
-      requestAnimationFrame(() => inputRef.current?.focus());
+      const frame = requestAnimationFrame(() => inputRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
     }
   }, [open]);
-
-  useEffect(() => {
-    setCursor(0);
-  }, [query]);
 
   const run = useCallback(
     (c: Command) => {
@@ -96,7 +97,10 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           doubles as the mobile nav menu — it must stay reachable below sm. */}
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          resetSearch();
+          setOpen(true);
+        }}
         aria-label="Search ⌘K"
         className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 font-mono text-xs text-fg-faint transition-colors hover:border-border-strong hover:text-fg-muted"
       >
@@ -135,7 +139,10 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
             <input
               ref={inputRef}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setCursor(0);
+              }}
               onKeyDown={onInputKey}
               placeholder="Jump to a project, section, or repo…"
               aria-label="Search"

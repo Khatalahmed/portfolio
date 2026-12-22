@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { site } from "@/content/site";
+import type { Profile } from "@/content/model";
 import { getGsap, prefersReducedMotion } from "@/lib/gsap";
 
-export function Hero() {
+export function Hero({ site }: { site: Profile }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 

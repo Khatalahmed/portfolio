@@ -1,0 +1,48 @@
+name: Portfolio checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # Match the OS used to capture the reference screenshots.
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install chromium --only-shell
+      - run: npm run test:e2e
+      - name: Save browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+      - run: npm run analyze:report
+      - name: Save bundle analysis
+        uses: actions/upload-artifact@v7
+        with:
+          name: bundle-analysis
+          path: .next/diagnostics/bundle-report.md
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
