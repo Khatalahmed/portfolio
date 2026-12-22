@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { experience, site } from "@/content/site";
-import { caseStudies } from "@/content/details";
+import { getPortfolio } from "@/content/portfolio";
 import { Metrics, StackTags, DetailBlock } from "@/components/Section";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { Footer } from "@/components/Contact";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { experience } = await getPortfolio();
   return experience.map((e) => ({ id: e.id }));
 }
 
@@ -15,6 +15,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/experience/[id]">): Promise<Metadata> {
   const { id } = await params;
+  const { experience, site } = await getPortfolio();
   const item = experience.find((e) => e.id === id);
   if (!item) return {};
   return {
@@ -27,10 +28,11 @@ export default async function ExperiencePage({
   params,
 }: PageProps<"/experience/[id]">) {
   const { id } = await params;
+  const { experience, site, studies } = await getPortfolio();
   const item = experience.find((e) => e.id === id);
   if (!item) notFound();
 
-  const study = caseStudies[id];
+  const study = studies.find(s => s.key === id);
 
   return (
     <>
@@ -143,7 +145,7 @@ export default async function ExperiencePage({
           </div>
         </article>
       </main>
-      <Footer />
+      <Footer site={site} />
     </>
   );
 }

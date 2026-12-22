@@ -1,13 +1,12 @@
 import type { MetadataRoute } from "next";
-import { experience, projects } from "@/content/site";
+import { getPortfolio } from "@/content/portfolio";
+import { siteUrl } from "@/lib/site-url";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-khatalahmed.vercel.app";
-
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { experience, projects } = await getPortfolio();
   return [
     "/",
-    ...experience.map((item) => "/experience/" + item.id),
-    ...projects.map((project) => "/projects/" + project.slug),
+    ...experience.map((e) => "/experience/" + e.id),
+    ...projects.map((p) => "/projects/" + p.slug),
   ].map((path) => ({ url: new URL(path, siteUrl).href }));
 }

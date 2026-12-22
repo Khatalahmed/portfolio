@@ -6,22 +6,41 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "cms:seed": "node scripts/sanity-seed.mjs",
+    "cms:dev": "npm --prefix studio run dev",
+    "cms:build": "npm --prefix studio run build",
+    "format": "prettier --write scripts tests playwright.config.ts vitest.config.mts .github/workflows package.json",
+    "format:check": "prettier --check scripts tests playwright.config.ts vitest.config.mts .github/workflows package.json",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "analyze": "npm run build && npm run analyze:report",
+    "analyze:report": "node scripts/bundle-report.mjs"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.29.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "gsap": "^3.15.0",
     "next": "16.3.4",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

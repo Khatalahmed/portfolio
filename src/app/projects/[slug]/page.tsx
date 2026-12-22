@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { projects, site } from "@/content/site";
-import { caseStudies } from "@/content/details";
+import { getPortfolio } from "@/content/portfolio";
 import { getRepoStats, relativeTime } from "@/lib/github";
 import { Metrics, StackTags, DetailBlock } from "@/components/Section";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { RagDemo } from "@/components/RagDemo";
 import { Footer } from "@/components/Contact";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { projects } = await getPortfolio();
   return projects.map((p) => ({ slug: p.slug }));
 }
 
@@ -17,6 +17,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const { projects, site } = await getPortfolio();
   const project = projects.find((p) => p.slug === slug);
   if (!project) return {};
   return {
@@ -29,10 +30,11 @@ export default async function ProjectPage({
   params,
 }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
+  const { projects, site, studies } = await getPortfolio();
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
-  const study = caseStudies[slug];
+  const study = studies.find(s => s.key === slug);
   const stats = await getRepoStats(project.repoName);
 
   return (
@@ -203,7 +205,7 @@ export default async function ProjectPage({
           </div>
         </article>
       </main>
-      <Footer />
+      <Footer site={site} />
     </>
   );
 }

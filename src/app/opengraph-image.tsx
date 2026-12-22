@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { site } from "@/content/site";
+import { getPortfolio } from "@/content/portfolio";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -7,7 +7,8 @@ export const contentType = "image/png";
 const BG_URL =
   "https://res.cloudinary.com/bhoiaxss/image/upload/f_png,w_1200,h_630,c_fill,q_auto/v1789674591/lzwlp8guwwmw8xh8ogpx.webp";
 
-export default function Image() {
+export default async function Image() {
+  const { site } = await getPortfolio();
   return new ImageResponse(
     (
       <div

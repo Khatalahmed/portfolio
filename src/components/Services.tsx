@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { services, type Service } from "@/content/site";
+import type { Service } from "@/content/site";
 import { RevealGroup } from "./Reveal";
 import { useSpotlight } from "@/lib/spotlight";
 import { SpotlightGlow } from "./SpotlightGlow";
@@ -38,7 +38,7 @@ function ServiceCard({ service }: { service: Service }) {
   );
 }
 
-export function Services() {
+export function Services({ services }: { services: Service[] }) {
   return (
     <RevealGroup className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((s) => (

@@ -1,36 +1,34 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { site } from "@/content/site";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { getPortfolio } from "@/content/portfolio";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-// Pinned to the canonical domain so shared links and OG images always point
-// here, not at the auto-generated deployment URL. Override with
-// NEXT_PUBLIC_SITE_URL when a custom domain is attached.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL
-    ? "https://portfolio-khatalahmed.vercel.app"
-    : "http://localhost:3000");
-
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
-  title: `${site.name} — ${site.role}`,
-  description: site.tagline,
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getPortfolio();
+  const google = process.env.GOOGLE_SITE_VERIFICATION;
+  return {
+    metadataBase: siteUrl,
+    verification: google ? { google } : undefined,
     title: `${site.name} — ${site.role}`,
     description: site.tagline,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} — ${site.role}`,
-    description: site.tagline,
-  },
-};
+    openGraph: {
+      title: `${site.name} — ${site.role}`,
+      description: site.tagline,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${site.name} — ${site.role}`,
+      description: site.tagline,
+    },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -39,7 +37,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-bg text-fg">{children}</body>
+      <body className="min-h-full flex flex-col bg-bg text-fg">
+        {children}
+        {process.env.VERCEL_ENV === "production" && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
+      </body>
     </html>
   );
 }

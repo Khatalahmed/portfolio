@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { skills } from "@/content/site";
+import type { Portfolio } from "@/content/model";
 import { RevealGroup } from "./Reveal";
 import { useSpotlight } from "@/lib/spotlight";
 import { SpotlightGlow } from "./SpotlightGlow";
 
-type SkillGroup = (typeof skills)[number];
+type SkillGroup = Portfolio["skills"][number];
 
 function SkillCard({ group }: { group: SkillGroup }) {
   const { ref, onMouseMove } = useSpotlight<HTMLDivElement>();
@@ -46,7 +46,7 @@ function SkillCard({ group }: { group: SkillGroup }) {
   );
 }
 
-export function Stack() {
+export function Stack({ skills }: Pick<Portfolio, "skills">) {
   return (
     <RevealGroup className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {skills.map((s) => (

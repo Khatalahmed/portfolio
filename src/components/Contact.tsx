@@ -1,22 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import { site } from "@/content/site";
+import type { Profile } from "@/content/model";
 import { RevealGroup } from "./Reveal";
 import { useSpotlight } from "@/lib/spotlight";
 import { SpotlightGlow } from "./SpotlightGlow";
 
-const links = [
-  { href: `mailto:${site.email}`, label: "Email", value: site.email },
-  { href: site.socials.github, label: "GitHub", value: "Khatalahmed" },
-  {
-    href: site.socials.linkedin,
-    label: "LinkedIn",
-    value: "khatalahmed-ali",
-  },
-];
+function contactLinks(site: Profile) {
+  return [
+    { href: `mailto:${site.email}`, label: "Email", value: site.email },
+    { href: site.socials.github, label: "GitHub", value: "Khatalahmed" },
+    {
+      href: site.socials.linkedin,
+      label: "LinkedIn",
+      value: "khatalahmed-ali",
+    },
+  ];
+}
 
-export function Contact() {
+export function Contact({ site }: { site: Profile }) {
+  const links = contactLinks(site);
   const { ref, onMouseMove } = useSpotlight<HTMLDivElement>();
 
   return (
@@ -63,7 +66,7 @@ export function Contact() {
   );
 }
 
-export function Footer() {
+export function Footer({ site }: { site: Profile }) {
   return (
     <footer className="mx-auto w-full max-w-5xl px-6 py-10">
       <p className="font-mono text-xs text-fg-faint">
