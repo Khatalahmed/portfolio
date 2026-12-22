@@ -17,6 +17,7 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   title: `${site.name} — ${site.role}`,
   description: site.tagline,
   openGraph: {
