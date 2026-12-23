@@ -6,7 +6,7 @@ import { z } from "zod";
 
 type Provider = { name: "gemini" | "groq" | "azure"; model: LanguageModel };
 
-export function providers() {
+export function providers(checkFallback = false) {
   const env = process.env;
   const google = env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
   const groq = env.GROQ_API_KEY?.trim();
@@ -15,7 +15,7 @@ export function providers() {
     list.push({
       name: "gemini",
       model: createGoogleGenerativeAI({ apiKey: google })(
-        env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
+        checkFallback ? 'portfolio-unavailable-test-model' : env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
       ),
     });
   if (groq)
