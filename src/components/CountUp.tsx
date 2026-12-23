@@ -21,7 +21,7 @@ export function CountUp({ value }: { value: string }) {
   const match = value.match(/^(~?)(\d+(?:\.\d+)?)([\s\S]*)$/);
   const ref = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(match ? 0 : null);
-  const done = useRef(false);
+  const numeric = match?.[2];
   const reduce = useSyncExternalStore(
     subscribeToMotionPreference,
     prefersReducedMotion,
@@ -29,17 +29,18 @@ export function CountUp({ value }: { value: string }) {
   );
 
   useEffect(() => {
-    if (!match || done.current || prefersReducedMotion()) return;
+    if (!numeric || prefersReducedMotion()) return;
     const el = ref.current;
     if (!el) return;
 
-    const target = parseFloat(match[2]);
-    const decimals = (match[2].split(".")[1] ?? "").length;
+    const target = parseFloat(numeric);
+    const decimals = (numeric.split(".")[1] ?? "").length;
+    let frame: number | undefined;
+    let disposed = false;
 
     const io = new IntersectionObserver(
       (entries) => {
-        if (!entries[0]?.isIntersecting || done.current) return;
-        done.current = true;
+        if (disposed || frame !== undefined || !entries[0]?.isIntersecting) return;
         io.disconnect();
 
         const DURATION = 900;
@@ -49,16 +50,20 @@ export function CountUp({ value }: { value: string }) {
           // easeOutCubic
           const eased = 1 - Math.pow(1 - t, 3);
           setShown(parseFloat((target * eased).toFixed(decimals)));
-          if (t < 1) requestAnimationFrame(tick);
+          if (t < 1) frame = requestAnimationFrame(tick);
         };
-        requestAnimationFrame(tick);
+        frame = requestAnimationFrame(tick);
       },
       { threshold: 0.4 },
     );
 
     io.observe(el);
-    return () => io.disconnect();
-  }, [match]);
+    return () => {
+      disposed = true;
+      io.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [numeric]);
 
   if (!match) return <>{value}</>;
 

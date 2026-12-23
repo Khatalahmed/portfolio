@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/content/site";
 import type { RepoStats } from "@/lib/github";
-import { relativeTime } from "@/lib/github";
+import { relativeTime } from "@/lib/relative-time";
 import { Metrics, StackTags } from "./Section";
 import { RagDemo } from "./RagDemo";
 import { useSpotlight } from "@/lib/spotlight";

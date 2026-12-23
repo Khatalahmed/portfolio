@@ -16,7 +16,7 @@ export default async function Home() {
   const { site, earlierRoles, experience, projects, studies, education, services, skills } = portfolio;
   const featured = projects.filter((p) => p.featured);
   const compact = projects.filter((p) => !p.featured);
-  const stats = await getAllRepoStats(projects.map((p) => p.repoName));
+  const stats = await getAllRepoStats(projects);
 
   return (
     <>

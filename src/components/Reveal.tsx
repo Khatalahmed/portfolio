@@ -27,7 +27,7 @@ export function Reveal({
 
     if (prefersReducedMotion()) return;
 
-    const { gsap, ScrollTrigger } = getGsap();
+    const { gsap } = getGsap();
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
@@ -47,12 +47,7 @@ export function Reveal({
       );
     }, el);
 
-    return () => {
-      ctx.revert();
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.trigger === el) t.kill();
-      });
-    };
+    return () => { ctx.revert(); };
   }, [delay, y]);
 
   return (
@@ -79,7 +74,7 @@ export function RevealGroup({
     if (!el) return;
     if (prefersReducedMotion()) return;
 
-    const { gsap, ScrollTrigger } = getGsap();
+    const { gsap } = getGsap();
     const items = Array.from(el.children);
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -100,12 +95,7 @@ export function RevealGroup({
       );
     }, el);
 
-    return () => {
-      ctx.revert();
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.trigger === el) t.kill();
-      });
-    };
+    return () => { ctx.revert(); };
   }, [stagger]);
 
   return (

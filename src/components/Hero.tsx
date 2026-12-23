@@ -21,7 +21,7 @@ export function Hero({ site }: { site: Profile }) {
       return;
     }
 
-    const { gsap, ScrollTrigger } = getGsap();
+    const { gsap } = getGsap();
     const ctx = gsap.context(() => {
       gsap
         .timeline({ defaults: { ease: "power3.out" } })
@@ -76,12 +76,7 @@ export function Hero({ site }: { site: Profile }) {
       }
     }, root);
 
-    return () => {
-      ctx.revert();
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.trigger === root) t.kill();
-      });
-    };
+    return () => { ctx.revert(); };
   }, []);
 
   return (

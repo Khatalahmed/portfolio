@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getPortfolio } from "@/content/portfolio";
-import { getRepoStats, relativeTime } from "@/lib/github";
+import { getRepoStats } from "@/lib/github";
+import { relativeTime } from "@/lib/relative-time";
 import { Metrics, StackTags, DetailBlock } from "@/components/Section";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { RagDemo } from "@/components/RagDemo";
@@ -35,7 +36,7 @@ export default async function ProjectPage({
   if (!project) notFound();
 
   const study = studies.find(s => s.key === slug);
-  const stats = await getRepoStats(project.repoName);
+  const stats = await getRepoStats(project);
 
   return (
     <>
