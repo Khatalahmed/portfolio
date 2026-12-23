@@ -6,6 +6,7 @@ export async function trace(
   status: number,
   sources: number,
   searchHits: number,
+  provider = "none",
 ) {
   const {
     LANGFUSE_BASE_URL: url,
@@ -23,10 +24,12 @@ export async function trace(
       kind: 1,
       startTimeUnixNano: start + "000000",
       endTimeUnixNano: Date.now() + "000000",
-      attributes: Object.entries({ status, sources, searchHits }).map(([key, n]) => ({
-        key: "langfuse.trace.metadata." + key,
-        value: { stringValue: String(n) },
-      })),
+      attributes: Object.entries({ status, sources, searchHits, provider }).map(
+        ([key, n]) => ({
+          key: "langfuse.trace.metadata." + key,
+          value: { stringValue: String(n) },
+        }),
+      ),
       status: { code: status === 200 ? 1 : 2 },
     };
     const result = await fetch(endpoint, {
