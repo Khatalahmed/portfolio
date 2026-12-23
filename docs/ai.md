@@ -23,6 +23,12 @@ Send a POST to `/api/ask` with a Bearer token and application/json. The only fie
 
 The response includes an answer and up to three sources with a title and relative path. The server reads published Sanity data with the existing bundled fallback. The selected model receives the question and selected portfolio excerpts. The Vercel AI SDK requests fact numbers and the server assembles the answer from those facts. An empty sources array means no evidence was selected. Relevance still depends on the model. Invalid input returns 400, invalid authorization 401, unsupported media 415 and provider failures 503.
 
+## Verify a deployment
+
+Use a trusted server client with the token in its environment. A configured endpoint rejects an unauthenticated request with 401. For an authenticated check, send the degree question above and look for the education citation. Inspect the `X-Portfolio-AI-Provider` response header. It identifies `gemini`, `groq`, `azure` or `cache`. A cached answer verifies retrieval only. Use a fresh question to check a live provider.
+
+Run `npm test -- tests/unit/ask.test.ts` to exercise failure and fallback paths with mocked providers. To check Groq independently, start an isolated local server with only its provider key and the bearer token. Leave production settings unchanged.
+
 ## Optional services
 
 - When UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, the endpoint caches evidence positions for ten minutes using a keyed digest of the model list, instructions, question and ranked excerpts. It allows five uncached questions per minute across the private endpoint, then returns 429. Redis read or counter failures return 503 to protect provider usage. Leave both values unset to skip Redis. This limit does not guarantee compliance with provider token or daily quotas.

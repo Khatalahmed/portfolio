@@ -50,6 +50,9 @@ next-env.d.ts
 
 # local tooling output
 .playwright-mcp/
+/artifacts/
+/.promptfoo/
+/test-axe-local.json
 
 # personal documents — never publish
 *.pdf
