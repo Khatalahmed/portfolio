@@ -84,7 +84,9 @@ export async function POST(request: Request) {
       });
     const result = citations(facts, indices);
     await trace(start, 200, result.sources.length, hits, provider);
-    return reply(200, result);
+    const response = reply(200, result);
+    response.headers.set("X-Portfolio-AI-Provider", provider);
+    return response;
   } catch {
     await trace(start, 503, 0, hits);
     return reply(503, { error: "unavailable" });

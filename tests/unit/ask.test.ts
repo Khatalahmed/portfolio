@@ -101,6 +101,7 @@ it("accepts Gemini abstention without sending the question to Groq", async () =>
   vi.stubGlobal("fetch", mock);
   const response = await ask();
   expect(response.status).toBe(200);
+  expect(response.headers.get("X-Portfolio-AI-Provider")).toBe("gemini");
   expect((await response.json()).sources).toEqual([]);
   expect(mock).toHaveBeenCalledTimes(1);
   expect(String(mock.mock.calls[0][0])).toContain("generativelanguage.googleapis.com");
@@ -131,6 +132,7 @@ it.each(["quota", "invalid indices", "timeout"])(
     vi.stubGlobal("fetch", mock);
     const response = await ask();
     expect(response.status).toBe(200);
+    expect(response.headers.get("X-Portfolio-AI-Provider")).toBe("groq");
     expect((await response.json()).sources[0].path).toBe("/#education");
     expect(mock).toHaveBeenCalledTimes(2);
     expect(String(mock.mock.calls[1][0])).toContain("api.groq.com");
